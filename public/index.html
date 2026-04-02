@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JARVIS-VAULT // MacDashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient FX layers -->
+  <div class="scanlines" aria-hidden="true"></div>
+  <canvas id="hex-canvas" aria-hidden="true"></canvas>
+
+  <!-- ═══════════════════════ HEADER ═══════════════════════ -->
+  <header class="sys-header">
+    <div class="header-left">
+      <div class="vault-logo">
+        <svg viewBox="0 0 60 60" fill="none">
+          <circle cx="30" cy="30" r="28" stroke="currentColor" stroke-width="2"/>
+          <circle cx="30" cy="30" r="18" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2"/>
+          <circle cx="30" cy="30" r="8"  fill="currentColor" opacity="0.9"/>
+          <line x1="30" y1="2"  x2="30" y2="12" stroke="currentColor" stroke-width="2"/>
+          <line x1="30" y1="48" x2="30" y2="58" stroke="currentColor" stroke-width="2"/>
+          <line x1="2"  y1="30" x2="12" y2="30" stroke="currentColor" stroke-width="2"/>
+          <line x1="48" y1="30" x2="58" y2="30" stroke="currentColor" stroke-width="2"/>
+          <line x1="10" y1="10" x2="17" y2="17" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="43" y1="43" x2="50" y2="50" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="50" y1="10" x2="43" y2="17" stroke="currentColor" stroke-width="1.5"/>
+          <line x1="17" y1="43" x2="10" y2="50" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="sys-title">
+        <h1>JARVIS<span class="vault-accent">VAULT</span></h1>
+        <p class="sys-subtitle">OPENCLAW INTELLIGENCE SYSTEM <span class="blink-dot">◆</span></p>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <div class="sys-clock" id="sys-clock">00:00:00</div>
+      <div class="sys-date"  id="sys-date">INITIALIZING...</div>
+    </div>
+
+    <div class="header-right">
+      <div class="stat-badge">
+        <span class="badge-label">CPU</span>
+        <span class="badge-val" id="hdr-cpu">0%</span>
+        <div class="badge-bar"><div id="hdr-cpu-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-badge">
+        <span class="badge-label">MEM</span>
+        <span class="badge-val" id="hdr-mem">0%</span>
+        <div class="badge-bar"><div id="hdr-mem-bar" style="width:0%"></div></div>
+      </div>
+      <div class="stat-badge">
+        <span class="badge-label">AGENTS</span>
+        <span class="badge-val amber" id="hdr-agents">0</span>
+      </div>
+      <div class="conn-indicator" id="conn-indicator">
+        <span class="conn-dot offline" id="conn-dot"></span>
+        <span id="conn-label">OFFLINE</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═════════════════════ MAIN GRID ══════════════════════ -->
+  <main class="dashboard-grid">
+
+    <!-- ── AGENT TRACKER ── -->
+    <section class="panel panel-agents">
+      <div class="panel-header">
+        <span class="panel-title"><span class="title-prefix">//</span> SUBAGENT TRACKER</span>
+        <div class="panel-actions">
+          <span class="agent-count-badge" id="agent-count">0 ONLINE</span>
+          <button class="btn-ghost" onclick="openModal('register-agent')">+ REGISTER</button>
+        </div>
+      </div>
+      <div class="agents-list" id="agents-list">
+        <div class="empty-state">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
+          </svg>
+          <p>NO ACTIVE AGENTS</p>
+          <small>Register an agent via API or button above</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── RESOURCE MONITOR ── -->
+    <section class="panel panel-resources">
+      <div class="panel-header">
+        <span class="panel-title"><span class="title-prefix">//</span> SYSTEM RESOURCES</span>
+        <span class="sys-hostname" id="sys-hostname">—</span>
+      </div>
+
+      <div class="gauges-row">
+        <!-- CPU Gauge -->
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 140 140">
+            <defs>
+              <linearGradient id="cpuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#00d4ff"/>
+                <stop offset="100%" stop-color="#0066cc"/>
+              </linearGradient>
+              <filter id="glow">
+                <feGaussianBlur stdDeviation="2" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+            <circle class="gauge-track" cx="70" cy="70" r="54"/>
+            <circle class="gauge-ring cpu-ring" id="cpu-ring" cx="70" cy="70" r="54"
+              stroke="url(#cpuGrad)" filter="url(#glow)"/>
+            <text class="gauge-pct" id="cpu-pct" x="70" y="65">0%</text>
+            <text class="gauge-lbl" x="70" y="85">CPU</text>
+            <text class="gauge-sub" id="cpu-cores" x="70" y="100">— CORES</text>
+          </svg>
+        </div>
+        <!-- Memory Gauge -->
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 140 140">
+            <defs>
+              <linearGradient id="memGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#ffb300"/>
+                <stop offset="100%" stop-color="#e65c00"/>
+              </linearGradient>
+            </defs>
+            <circle class="gauge-track" cx="70" cy="70" r="54"/>
+            <circle class="gauge-ring mem-ring" id="mem-ring" cx="70" cy="70" r="54"
+              stroke="url(#memGrad)"/>
+            <text class="gauge-pct amber" id="mem-pct" x="70" y="65">0%</text>
+            <text class="gauge-lbl" x="70" y="85">MEMORY</text>
+            <text class="gauge-sub" id="mem-used-str" x="70" y="100">— / —</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Info rows -->
+      <div class="sys-info-grid">
+        <div class="info-row"><span class="info-key">PLATFORM</span><span class="info-val" id="sys-platform">—</span></div>
+        <div class="info-row"><span class="info-key">ARCH</span><span class="info-val" id="sys-arch">—</span></div>
+        <div class="info-row"><span class="info-key">UPTIME</span><span class="info-val green" id="sys-uptime">—</span></div>
+        <div class="info-row"><span class="info-key">CPU MODEL</span><span class="info-val small" id="sys-cpu-model">—</span></div>
+      </div>
+
+      <!-- Arc Reactor Ornament -->
+      <div class="arc-reactor" aria-hidden="true">
+        <div class="arc-ring a1"></div>
+        <div class="arc-ring a2"></div>
+        <div class="arc-ring a3"></div>
+        <div class="arc-core"></div>
+        <div class="arc-pulse"></div>
+      </div>
+    </section>
+
+    <!-- ── ACTIVITY LOG ── -->
+    <section class="panel panel-log">
+      <div class="panel-header">
+        <span class="panel-title"><span class="title-prefix">//</span> ACTIVITY TERMINAL</span>
+        <div class="panel-actions">
+          <select id="log-filter" onchange="filterLogs(this.value)">
+            <option value="">ALL</option>
+            <option value="system">SYS</option>
+            <option value="info">INFO</option>
+            <option value="success">OK</option>
+            <option value="warn">WARN</option>
+            <option value="error">ERR</option>
+          </select>
+          <button class="btn-ghost red" onclick="clearLogs()">CLR</button>
+        </div>
+      </div>
+      <div class="log-terminal" id="log-terminal">
+        <div class="log-placeholder">◈ AWAITING CONNECTION...</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ══════════════════ TASKS SECTION ══════════════════════ -->
+  <section class="tasks-section">
+    <div class="section-header">
+      <span class="panel-title"><span class="title-prefix">//</span> TASK QUEUE</span>
+      <div class="section-actions">
+        <div class="task-counts">
+          <span class="tc pending" id="tc-pending">0 PENDING</span>
+          <span class="tc active"  id="tc-active">0 ACTIVE</span>
+          <span class="tc done"    id="tc-done">0 DONE</span>
+        </div>
+        <button class="btn-primary" onclick="openModal('add-task')">+ NEW TASK</button>
+      </div>
+    </div>
+    <div class="tasks-board" id="tasks-board">
+      <div class="tasks-col" id="col-pending">
+        <div class="col-header">⧖ PENDING</div>
+        <div class="col-body" id="tasks-pending"></div>
+      </div>
+      <div class="tasks-col" id="col-active">
+        <div class="col-header cyan">▶ IN PROGRESS</div>
+        <div class="col-body" id="tasks-active"></div>
+      </div>
+      <div class="tasks-col" id="col-done">
+        <div class="col-header green">✓ COMPLETED</div>
+        <div class="col-body" id="tasks-done"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ PROJECTS SECTION ══════════════════ -->
+  <section class="projects-section">
+    <div class="section-header">
+      <span class="panel-title"><span class="title-prefix">//</span> PROJECT MATRIX</span>
+      <div class="section-actions">
+        <div class="github-sync">
+          <input id="gh-user" type="text" placeholder="GitHub username" value="brandonduckett" spellcheck="false">
+          <button class="btn-primary" id="sync-btn" onclick="syncGithub()">⟳ SYNC GITHUB</button>
+        </div>
+        <button class="btn-ghost" onclick="openModal('add-project')">+ ADD PROJECT</button>
+      </div>
+    </div>
+    <div class="projects-grid" id="projects-grid">
+      <div class="empty-state wide">
+        <p>NO PROJECTS LOADED</p>
+        <small>Sync GitHub repos or add a project manually</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════ API PANEL ══════════════════════ -->
+  <section class="api-section">
+    <div class="section-header">
+      <span class="panel-title"><span class="title-prefix">//</span> OPENCLAW API REFERENCE</span>
+      <button class="btn-ghost" onclick="toggleApiPanel()">TOGGLE</button>
+    </div>
+    <div class="api-panel" id="api-panel" style="display:none">
+      <div class="api-grid">
+        <div class="api-block">
+          <div class="api-title cyan">AGENT REGISTRATION</div>
+          <pre class="api-code">POST /api/agents/register
+{
+  "id": "agent_001",
+  "name": "ResearchBot",
+  "type": "research",
+  "capabilities": ["search","summarize"],
+  "description": "Web research agent"
+}</pre>
+        </div>
+        <div class="api-block">
+          <div class="api-title amber">AGENT HEARTBEAT</div>
+          <pre class="api-code">POST /api/agents/:id/heartbeat
+{
+  "status": "active",
+  "task": "Searching arXiv...",
+  "progress": 45
+}</pre>
+        </div>
+        <div class="api-block">
+          <div class="api-title green">POST LOG ENTRY</div>
+          <pre class="api-code">POST /api/logs
+{
+  "level": "info",
+  "message": "Task completed.",
+  "source": "ResearchBot",
+  "agentId": "agent_001"
+}</pre>
+        </div>
+        <div class="api-block">
+          <div class="api-title">AGENT STATUS UPDATE</div>
+          <pre class="api-code">POST /api/agents/:id/update
+{
+  "status": "idle",
+  "task": null,
+  "progress": 100,
+  "tasksCompleted": 12
+}</pre>
+        </div>
+        <div class="api-block">
+          <div class="api-title cyan">ADD / UPDATE PROJECT</div>
+          <pre class="api-code">POST /api/projects
+{
+  "id": "proj_001",
+  "name": "MacDashboard",
+  "github": "brandonduckett/MacDashboard",
+  "status": "active",
+  "branch": "main"
+}</pre>
+        </div>
+        <div class="api-block">
+          <div class="api-title amber">SYSTEM STATUS</div>
+          <pre class="api-code">GET  /api/status
+GET  /api/system
+GET  /api/agents
+GET  /api/projects
+GET  /api/tasks
+GET  /api/logs?limit=50</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ MODALS ════════════════════════ -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+    <div class="modal-box" id="modal-box" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <span id="modal-title">MODAL</span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ─── Register Agent Modal Template ─── -->
+  <template id="tpl-register-agent">
+    <form id="register-agent-form" onsubmit="submitRegisterAgent(event)">
+      <div class="form-row">
+        <label>AGENT ID <span class="required">*</span></label>
+        <input name="id" type="text" placeholder="agent_001" required>
+      </div>
+      <div class="form-row">
+        <label>NAME <span class="required">*</span></label>
+        <input name="name" type="text" placeholder="ResearchBot" required>
+      </div>
+      <div class="form-row">
+        <label>TYPE</label>
+        <select name="type">
+          <option value="general">General</option>
+          <option value="research">Research</option>
+          <option value="code">Code</option>
+          <option value="file">File Manager</option>
+          <option value="web">Web Agent</option>
+          <option value="data">Data Analyst</option>
+          <option value="orchestrator">Orchestrator</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>DESCRIPTION</label>
+        <input name="description" type="text" placeholder="What does this agent do?">
+      </div>
+      <div class="form-row">
+        <label>CAPABILITIES (comma-separated)</label>
+        <input name="capabilities" type="text" placeholder="search, summarize, analyze">
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal()">CANCEL</button>
+        <button type="submit" class="btn-primary">REGISTER AGENT</button>
+      </div>
+    </form>
+  </template>
+
+  <!-- ─── Add Project Modal Template ─── -->
+  <template id="tpl-add-project">
+    <form id="add-project-form" onsubmit="submitAddProject(event)">
+      <div class="form-row">
+        <label>PROJECT NAME <span class="required">*</span></label>
+        <input name="name" type="text" placeholder="MacDashboard" required>
+      </div>
+      <div class="form-row">
+        <label>GITHUB REPO (owner/repo)</label>
+        <input name="github" type="text" placeholder="brandonduckett/MacDashboard">
+      </div>
+      <div class="form-row">
+        <label>DESCRIPTION</label>
+        <input name="description" type="text" placeholder="Short description">
+      </div>
+      <div class="form-row">
+        <label>STATUS</label>
+        <select name="status">
+          <option value="active">Active</option>
+          <option value="maintenance">Maintenance</option>
+          <option value="paused">Paused</option>
+          <option value="archived">Archived</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label>BRANCH</label>
+        <input name="branch" type="text" value="main">
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal()">CANCEL</button>
+        <button type="submit" class="btn-primary">ADD PROJECT</button>
+      </div>
+    </form>
+  </template>
+
+  <!-- ─── Add Task Modal Template ─── -->
+  <template id="tpl-add-task">
+    <form id="add-task-form" onsubmit="submitAddTask(event)">
+      <div class="form-row">
+        <label>TASK TITLE <span class="required">*</span></label>
+        <input name="title" type="text" placeholder="Implement feature X" required>
+      </div>
+      <div class="form-row">
+        <label>DESCRIPTION</label>
+        <textarea name="description" placeholder="Details about this task..." rows="3"></textarea>
+      </div>
+      <div class="form-row two-col">
+        <div>
+          <label>PRIORITY</label>
+          <select name="priority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+        </div>
+        <div>
+          <label>ASSIGN TO AGENT</label>
+          <select name="assignedAgentId" id="task-agent-select">
+            <option value="">Unassigned</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-ghost" onclick="closeModal()">CANCEL</button>
+        <button type="submit" class="btn-primary">CREATE TASK</button>
+      </div>
+    </form>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
